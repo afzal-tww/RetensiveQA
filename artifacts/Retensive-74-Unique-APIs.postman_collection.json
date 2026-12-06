@@ -1,0 +1,3768 @@
+{
+  "info": {
+    "name": "Retensive - 74 Unique APIs",
+    "description": "The 74 unique API endpoints the Retensive web app calls while navigating screen to screen (captured from a live session), with the same query strings, request bodies and headers the app sends.\n\n**Run order:** 01 Auth â€º Login first. It stores `{{access_token}}`, which every api.retensive.com request sends as `Authorization: Bearer {{access_token}}`. List requests store IDs (`contact_id`, `list_id`, `segment_id`, `campaign_id`, `template_id`, `suppression_source_id`) used by the detail requests after them. `POST /campaigns` stores `draft_campaign_id` for the Campaign Builder folder.\n\n**Writes:** only `POST /campaigns` creates data (a DRAFT campaign named QA_AUTO_â€¦; nothing is sent). `POST /segment-ai/status` and `POST /campaigns/:id/validate` are read-style POSTs the app fires on page load.\n\n**Secrets:** set `password` only as the environment *current value*. No secret is stored in this file.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Rolling 7-day window for report endpoints (matches the app default).",
+          "const to = new Date(); const from = new Date(to.getTime() - 7 * 24 * 3600 * 1000);",
+          "pm.collectionVariables.set(\"from_iso\", from.toISOString());",
+          "pm.collectionVariables.set(\"to_iso\", to.toISOString());"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "access_token",
+      "value": ""
+    },
+    {
+      "key": "from_iso",
+      "value": ""
+    },
+    {
+      "key": "to_iso",
+      "value": ""
+    },
+    {
+      "key": "contact_id",
+      "value": ""
+    },
+    {
+      "key": "list_id",
+      "value": ""
+    },
+    {
+      "key": "segment_id",
+      "value": ""
+    },
+    {
+      "key": "campaign_id",
+      "value": ""
+    },
+    {
+      "key": "draft_campaign_id",
+      "value": ""
+    },
+    {
+      "key": "template_id",
+      "value": ""
+    },
+    {
+      "key": "suppression_source_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Auth",
+      "item": [
+        {
+          "name": "POST /api/auth/login Â· Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{app_url}}/api/auth/login",
+              "host": [
+                "{{app_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"tenantSlug\": \"{{tenant_slug}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "**Screen:** Login\n\n**Observed:** 200 in 511 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}",
+                  "if (json && json.accessToken) { pm.collectionVariables.set(\"access_token\", json.accessToken); }",
+                  "pm.test(\"Access token received\", () => pm.expect(json && json.accessToken).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/auth/session Â· Session (cookie-based refresh)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{app_url}}/api/auth/session",
+              "host": [
+                "{{app_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "session"
+              ]
+            },
+            "description": "**Screen:** Contact detail\n\n**Observed:** 200 in 153 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}",
+                  "if (json && json.accessToken) pm.collectionVariables.set(\"access_token\", json.accessToken);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 Dashboard & Workspace",
+      "item": [
+        {
+          "name": "GET /tenants/current Â· Current tenant",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/tenants/current",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "tenants",
+                "current"
+              ]
+            },
+            "description": "**Screen:** Login\n\n**Observed:** 200 in 519 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /users/profile Â· User profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/users/profile",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "users",
+                "profile"
+              ]
+            },
+            "description": "**Screen:** Settings - Profile\n\n**Observed:** 200 in 291 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /notifications Â· Notifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/notifications?limit=30",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "notifications"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "30"
+                }
+              ]
+            },
+            "description": "**Screen:** Login\n\n**Observed:** 200 in 538 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /dashboard/overview Â· Dashboard overview",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/dashboard/overview?from={{from_iso}}&to={{to_iso}}",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "dashboard",
+                "overview"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "{{from_iso}}"
+                },
+                {
+                  "key": "to",
+                  "value": "{{to_iso}}"
+                }
+              ]
+            },
+            "description": "**Screen:** Login\n\n**Observed:** 200 in 490 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /dashboard/attention Â· Dashboard attention items",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/dashboard/attention",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "dashboard",
+                "attention"
+              ]
+            },
+            "description": "**Screen:** Login\n\n**Observed:** 200 in 603 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /reports/operational Â· Operational report",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/reports/operational",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "reports",
+                "operational"
+              ]
+            },
+            "description": "**Screen:** Login\n\n**Observed:** 200 in 521 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /reports/day Â· Daily report",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/reports/day?from={{from_iso}}&to={{to_iso}}",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "reports",
+                "day"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "{{from_iso}}"
+                },
+                {
+                  "key": "to",
+                  "value": "{{to_iso}}"
+                }
+              ]
+            },
+            "description": "**Screen:** Login\n\n**Observed:** 200 in 285 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 Contacts",
+      "item": [
+        {
+          "name": "GET /contacts Â· List contacts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/contacts?limit=25&sortBy=createdAt&sortDir=desc&page=1",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "contacts"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "25"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "createdAt"
+                },
+                {
+                  "key": "sortDir",
+                  "value": "desc"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "**Screen:** Contacts\n\n**Observed:** 200 in 1040 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}",
+                  "const first = json && Array.isArray(json.data) ? json.data[0] : null;",
+                  "if (first && first.id) pm.collectionVariables.set(\"contact_id\", first.id);",
+                  "pm.test(\"contact_id captured for detail requests\", () => pm.expect(pm.collectionVariables.get(\"contact_id\")).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /contacts/stats Â· Contact stats",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/contacts/stats",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "contacts",
+                "stats"
+              ]
+            },
+            "description": "**Screen:** Contacts\n\n**Observed:** 200 in 254 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /contacts/views Â· Saved contact views",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/contacts/views",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "contacts",
+                "views"
+              ]
+            },
+            "description": "**Screen:** Contacts\n\n**Observed:** 200 in 279 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /contacts/import/active Â· Active contact imports",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/contacts/import/active",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "contacts",
+                "import",
+                "active"
+              ]
+            },
+            "description": "**Screen:** Contacts\n\n**Observed:** 200 in 255 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /contacts/:id Â· Get contact",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/contacts/{{contact_id}}",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "contacts",
+                "{{contact_id}}"
+              ]
+            },
+            "description": "**Screen:** Contact detail\n\n**Observed:** 200 in 322 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 Lists",
+      "item": [
+        {
+          "name": "GET /lists Â· List lists",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/lists?page=1&limit=25",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "lists"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "25"
+                }
+              ]
+            },
+            "description": "**Screen:** Lists\n\n**Observed:** 200 in 273 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}",
+                  "const first = json && Array.isArray(json.data) ? json.data[0] : null;",
+                  "if (first && first.id) pm.collectionVariables.set(\"list_id\", first.id);",
+                  "pm.test(\"list_id captured for detail requests\", () => pm.expect(pm.collectionVariables.get(\"list_id\")).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /lists/stats Â· List stats",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/lists/stats",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "lists",
+                "stats"
+              ]
+            },
+            "description": "**Screen:** Lists\n\n**Observed:** 200 in 267 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /lists/attributes Â· Contact/list attributes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/lists/attributes",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "lists",
+                "attributes"
+              ]
+            },
+            "description": "**Screen:** Contacts\n\n**Observed:** 200 in 262 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /lists/:id Â· Get list",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/lists/{{list_id}}",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "lists",
+                "{{list_id}}"
+              ]
+            },
+            "description": "**Screen:** List detail\n\n**Observed:** 200 in 262 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /lists/:id/members Â· List members",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/lists/{{list_id}}/members?page=1&limit=50",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "lists",
+                "{{list_id}}",
+                "members"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            },
+            "description": "**Screen:** List detail\n\n**Observed:** 200 in 300 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /lists/:id/members/stats Â· List member stats",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/lists/{{list_id}}/members/stats",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "lists",
+                "{{list_id}}",
+                "members",
+                "stats"
+              ]
+            },
+            "description": "**Screen:** List detail\n\n**Observed:** 200 in 304 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /lists/:id/import/active Â· List active imports",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/lists/{{list_id}}/import/active",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "lists",
+                "{{list_id}}",
+                "import",
+                "active"
+              ]
+            },
+            "description": "**Screen:** List detail\n\n**Observed:** 200 in 250 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 Segments",
+      "item": [
+        {
+          "name": "GET /segments Â· List segments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/segments?page=1&limit=25",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "segments"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "25"
+                }
+              ]
+            },
+            "description": "**Screen:** Segments\n\n**Observed:** 200 in 373 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}",
+                  "const first = json && Array.isArray(json.data) ? json.data[0] : null;",
+                  "if (first && first.id) pm.collectionVariables.set(\"segment_id\", first.id);",
+                  "pm.test(\"segment_id captured for detail requests\", () => pm.expect(pm.collectionVariables.get(\"segment_id\")).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /segments/stats Â· Segment stats",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/segments/stats",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "segments",
+                "stats"
+              ]
+            },
+            "description": "**Screen:** Segments\n\n**Observed:** 200 in 257 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /segments/tags Â· Segment tags",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/segments/tags",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "segments",
+                "tags"
+              ]
+            },
+            "description": "**Screen:** Segments\n\n**Observed:** 200 in 260 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /segments/:id Â· Get segment",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/segments/{{segment_id}}",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "segments",
+                "{{segment_id}}"
+              ]
+            },
+            "description": "**Screen:** Segment detail\n\n**Observed:** 200 in 270 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /segments/:id/history Â· Segment history",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/segments/{{segment_id}}/history",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "segments",
+                "{{segment_id}}",
+                "history"
+              ]
+            },
+            "description": "**Screen:** Segment detail\n\n**Observed:** 200 in 391 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /events/definitions Â· Event definitions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/events/definitions",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "events",
+                "definitions"
+              ]
+            },
+            "description": "**Screen:** Segment detail\n\n**Observed:** 200 in 391 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /segment-ai/status Â· Segment AI status",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/segment-ai/status",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "segment-ai",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "**Screen:** Segment detail\n\n**Observed:** 201 in 264 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 Campaigns",
+      "item": [
+        {
+          "name": "GET /campaigns Â· List campaigns",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/campaigns?page=1&limit=20&status=COMPLETED",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "campaigns"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "status",
+                  "value": "COMPLETED"
+                }
+              ]
+            },
+            "description": "**Screen:** Login\n\n**Observed:** 200 in 624 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}",
+                  "const first = json && Array.isArray(json.data) ? json.data[0] : null;",
+                  "if (first && first.id) pm.collectionVariables.set(\"campaign_id\", first.id);",
+                  "pm.test(\"campaign_id captured for detail requests\", () => pm.expect(pm.collectionVariables.get(\"campaign_id\")).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /campaigns Â· Create draft campaign",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/campaigns",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "campaigns"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"QA_AUTO_campaign_{{$timestamp}}\",\n  \"campaignType\": \"BROADCAST\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "**Screen:** New campaign (accidental click on empty-state button)\n\n**Observed:** 201 in 328 ms\n\nCreates a real DRAFT campaign in the workspace (nothing is sent). The app sends {\"name\":\"Untitled campaign\",\"campaignType\":\"BROADCAST\"} from the New campaign button; the name here is prefixed QA_AUTO_ so test drafts are easy to find and delete."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}",
+                  "if (json && json.id) pm.collectionVariables.set(\"draft_campaign_id\", json.id);",
+                  "pm.test(\"draft_campaign_id captured\", () => pm.expect(json && json.id).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /campaigns/stats Â· Campaign stats",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/campaigns/stats?days=30",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "campaigns",
+                "stats"
+              ],
+              "query": [
+                {
+                  "key": "days",
+                  "value": "30"
+                }
+              ]
+            },
+            "description": "**Screen:** Draft campaign (QA TEST PACK)\n\n**Observed:** 200 in 337 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /campaigns/tags Â· Campaign tags",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/campaigns/tags",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "campaigns",
+                "tags"
+              ]
+            },
+            "description": "**Screen:** Campaigns\n\n**Observed:** 200 in 284 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /campaigns/:id Â· Get campaign",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/campaigns/{{campaign_id}}",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "campaigns",
+                "{{campaign_id}}"
+              ]
+            },
+            "description": "**Screen:** Draft campaign (QA TEST PACK)\n\n**Observed:** 200 in 272 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /campaigns/:id/metrics Â· Campaign metrics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/campaigns/{{campaign_id}}/metrics",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "campaigns",
+                "{{campaign_id}}",
+                "metrics"
+              ]
+            },
+            "description": "**Screen:** Draft campaign (QA TEST PACK)\n\n**Observed:** 200 in 273 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /campaigns/:id/failures Â· Campaign failures",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/campaigns/{{campaign_id}}/failures",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "campaigns",
+                "{{campaign_id}}",
+                "failures"
+              ]
+            },
+            "description": "**Screen:** Draft campaign (QA TEST PACK)\n\n**Observed:** 200 in 291 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /campaigns/:id/activity Â· Campaign activity",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/campaigns/{{campaign_id}}/activity?limit=50",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "campaigns",
+                "{{campaign_id}}",
+                "activity"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            },
+            "description": "**Screen:** Draft campaign (QA TEST PACK)\n\n**Observed:** 200 in 295 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /campaigns/:id/timeseries Â· Campaign timeseries",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/campaigns/{{campaign_id}}/timeseries",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "campaigns",
+                "{{campaign_id}}",
+                "timeseries"
+              ]
+            },
+            "description": "**Screen:** Draft campaign (QA TEST PACK)\n\n**Observed:** 200 in 299 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /campaigns/:id/top-links Â· Campaign top links",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/campaigns/{{campaign_id}}/top-links",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "campaigns",
+                "{{campaign_id}}",
+                "top-links"
+              ]
+            },
+            "description": "**Screen:** Draft campaign (QA TEST PACK)\n\n**Observed:** 200 in 284 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /campaigns/:id/experiments Â· Campaign experiments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/campaigns/{{campaign_id}}/experiments",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "campaigns",
+                "{{campaign_id}}",
+                "experiments"
+              ]
+            },
+            "description": "**Screen:** Draft campaign (QA TEST PACK)\n\n**Observed:** 200 in 259 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /campaigns/:id/seeds/results Â· Campaign seed results",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/campaigns/{{campaign_id}}/seeds/results",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "campaigns",
+                "{{campaign_id}}",
+                "seeds",
+                "results"
+              ]
+            },
+            "description": "**Screen:** Draft campaign (QA TEST PACK)\n\n**Observed:** 200 in 303 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /campaigns/:id/send-status Â· Campaign send status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/campaigns/{{campaign_id}}/send-status",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "campaigns",
+                "{{campaign_id}}",
+                "send-status"
+              ]
+            },
+            "description": "**Screen:** Campaign detail (completed: Yahoo_IND_24112026)\n\n**Observed:** 200 in 1317 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /reports/campaigns/:id/providers Â· Campaign provider report",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/reports/campaigns/{{campaign_id}}/providers?days=3650",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "reports",
+                "campaigns",
+                "{{campaign_id}}",
+                "providers"
+              ],
+              "query": [
+                {
+                  "key": "days",
+                  "value": "3650"
+                }
+              ]
+            },
+            "description": "**Screen:** Campaign detail (completed: Yahoo_IND_24112026)\n\n**Observed:** 400 in 282 ms\n\nReturned 400 during the capture (query days=3650)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 Campaign Builder",
+      "item": [
+        {
+          "name": "GET /campaigns/sending-domains/available Â· Available sending domains",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/campaigns/sending-domains/available",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "campaigns",
+                "sending-domains",
+                "available"
+              ]
+            },
+            "description": "**Screen:** Builder\n\n**Observed:** 200 in 266 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /campaigns/sending-domains/recent-senders Â· Recent senders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/campaigns/sending-domains/recent-senders",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "campaigns",
+                "sending-domains",
+                "recent-senders"
+              ]
+            },
+            "description": "**Screen:** Builder\n\n**Observed:** 200 in 259 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /campaigns/:id/suppressions Â· Campaign suppressions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/campaigns/{{draft_campaign_id}}/suppressions",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "campaigns",
+                "{{draft_campaign_id}}",
+                "suppressions"
+              ]
+            },
+            "description": "**Screen:** Builder\n\n**Observed:** 200 in 273 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /campaigns/:id/suppression-resolution Â· Suppression resolution",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/campaigns/{{draft_campaign_id}}/suppression-resolution",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "campaigns",
+                "{{draft_campaign_id}}",
+                "suppression-resolution"
+              ]
+            },
+            "description": "**Screen:** Builder\n\n**Observed:** 200 in 281 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /campaigns/:id/suppression-summary Â· Suppression summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/campaigns/{{draft_campaign_id}}/suppression-summary",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "campaigns",
+                "{{draft_campaign_id}}",
+                "suppression-summary"
+              ]
+            },
+            "description": "**Screen:** Builder\n\n**Observed:** 200 in 285 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /campaigns/:id/seeds Â· Campaign seeds",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/campaigns/{{draft_campaign_id}}/seeds",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "campaigns",
+                "{{draft_campaign_id}}",
+                "seeds"
+              ]
+            },
+            "description": "**Screen:** Builder\n\n**Observed:** 200 in 275 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /campaigns/:id/test-sends Â· Campaign test sends",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/campaigns/{{draft_campaign_id}}/test-sends?limit=20",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "campaigns",
+                "{{draft_campaign_id}}",
+                "test-sends"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "**Screen:** Builder\n\n**Observed:** 200 in 268 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /campaigns/:id/validate Â· Validate campaign (Review & send)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/campaigns/{{draft_campaign_id}}/validate",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "campaigns",
+                "{{draft_campaign_id}}",
+                "validate"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "**Screen:** Builder\n\n**Observed:** 200 in 304 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /seed-lists Â· Seed lists",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/seed-lists?status=ACTIVE",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "seed-lists"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "ACTIVE"
+                }
+              ]
+            },
+            "description": "**Screen:** Builder\n\n**Observed:** 200 in 274 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "08 Templates",
+      "item": [
+        {
+          "name": "GET /templates Â· List templates",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/templates?limit=12&page=1&search=",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "templates"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "12"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "search",
+                  "value": ""
+                }
+              ]
+            },
+            "description": "**Screen:** Builder - Content\n\n**Observed:** 200 in 576 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}",
+                  "const first = json && Array.isArray(json.data) ? json.data[0] : null;",
+                  "if (first && first.id) pm.collectionVariables.set(\"template_id\", first.id);",
+                  "pm.test(\"template_id captured for detail requests\", () => pm.expect(pm.collectionVariables.get(\"template_id\")).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /templates/:id/thumbnail Â· Template thumbnail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/templates/{{template_id}}/thumbnail",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "templates",
+                "{{template_id}}",
+                "thumbnail"
+              ]
+            },
+            "description": "**Screen:** Builder - Content\n\n**Observed:** 200 in 262 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "09 Offers",
+      "item": [
+        {
+          "name": "GET /offers Â· List offers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/offers?limit=100",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "offers"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "100"
+                }
+              ]
+            },
+            "description": "**Screen:** Builder\n\n**Observed:** 200 in 262 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /offers/tags Â· Offer tags",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/offers/tags",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "offers",
+                "tags"
+              ]
+            },
+            "description": "**Screen:** Offers\n\n**Observed:** 200 in 554 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /partners Â· Partners",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/partners?limit=200",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "partners"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "200"
+                }
+              ]
+            },
+            "description": "**Screen:** Offers\n\n**Observed:** 200 in 554 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "10 Suppression",
+      "item": [
+        {
+          "name": "GET /suppression-sources Â· List suppression sources",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/suppression-sources?page=1&limit=20",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "suppression-sources"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "**Screen:** Suppression\n\n**Observed:** 200 in 278 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}",
+                  "const first = json && Array.isArray(json.data) ? json.data[0] : null;",
+                  "if (first && first.id) pm.collectionVariables.set(\"suppression_source_id\", first.id);",
+                  "pm.test(\"suppression_source_id captured for detail requests\", () => pm.expect(pm.collectionVariables.get(\"suppression_source_id\")).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /suppression-sources/:id Â· Get suppression source",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/suppression-sources/{{suppression_source_id}}",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "suppression-sources",
+                "{{suppression_source_id}}"
+              ]
+            },
+            "description": "**Screen:** Suppression source detail\n\n**Observed:** 200 in 273 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /suppression-sources/:id/versions Â· Suppression source versions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/suppression-sources/{{suppression_source_id}}/versions",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "suppression-sources",
+                "{{suppression_source_id}}",
+                "versions"
+              ]
+            },
+            "description": "**Screen:** Suppression source detail\n\n**Observed:** 200 in 572 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "11 Deliverability & Reports",
+      "item": [
+        {
+          "name": "GET /reports/deliverability Â· Deliverability report",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/reports/deliverability?days=7&compare=true",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "reports",
+                "deliverability"
+              ],
+              "query": [
+                {
+                  "key": "days",
+                  "value": "7"
+                },
+                {
+                  "key": "compare",
+                  "value": "true"
+                }
+              ]
+            },
+            "description": "**Screen:** Deliverability\n\n**Observed:** 200 in 553 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /reports/overview Â· Reports overview",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/reports/overview?from={{from_iso}}&to={{to_iso}}&compare=true",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "reports",
+                "overview"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "{{from_iso}}"
+                },
+                {
+                  "key": "to",
+                  "value": "{{to_iso}}"
+                },
+                {
+                  "key": "compare",
+                  "value": "true"
+                }
+              ]
+            },
+            "description": "**Screen:** Reports - Overview\n\n**Observed:** 200 in 430 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /reports/opt-outs Â· Opt-outs report",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/reports/opt-outs?from={{from_iso}}&to={{to_iso}}",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "reports",
+                "opt-outs"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "{{from_iso}}"
+                },
+                {
+                  "key": "to",
+                  "value": "{{to_iso}}"
+                }
+              ]
+            },
+            "description": "**Screen:** Reports - Overview\n\n**Observed:** 200 in 431 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /reports/drilldown Â· Campaign drilldown",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/reports/drilldown?from={{from_iso}}&to={{to_iso}}&compare=true&groupBy=campaign&offset=0&limit=25&sortBy=sent&sortDir=desc&sortMode=value&withSeries=true",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "reports",
+                "drilldown"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "{{from_iso}}"
+                },
+                {
+                  "key": "to",
+                  "value": "{{to_iso}}"
+                },
+                {
+                  "key": "compare",
+                  "value": "true"
+                },
+                {
+                  "key": "groupBy",
+                  "value": "campaign"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                },
+                {
+                  "key": "limit",
+                  "value": "25"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "sent"
+                },
+                {
+                  "key": "sortDir",
+                  "value": "desc"
+                },
+                {
+                  "key": "sortMode",
+                  "value": "value"
+                },
+                {
+                  "key": "withSeries",
+                  "value": "true"
+                }
+              ]
+            },
+            "description": "**Screen:** Reports - Campaigns\n\n**Observed:** 200 in 639 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /reports/suppression Â· Suppression report",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/reports/suppression?from={{from_iso}}&to={{to_iso}}",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "reports",
+                "suppression"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "{{from_iso}}"
+                },
+                {
+                  "key": "to",
+                  "value": "{{to_iso}}"
+                }
+              ]
+            },
+            "description": "**Screen:** Reports - Deliverability\n\n**Observed:** 200 in 297 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /reports/decision-views Â· Decision views",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/reports/decision-views?from={{from_iso}}&to={{to_iso}}&views=ipPools",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "reports",
+                "decision-views"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "{{from_iso}}"
+                },
+                {
+                  "key": "to",
+                  "value": "{{to_iso}}"
+                },
+                {
+                  "key": "views",
+                  "value": "ipPools"
+                }
+              ]
+            },
+            "description": "**Screen:** Reports - Deliverability\n\n**Observed:** 200 in 681 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /reports/bounces Â· Bounces report",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/reports/bounces?from={{from_iso}}&to={{to_iso}}&limit=25",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "reports",
+                "bounces"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "{{from_iso}}"
+                },
+                {
+                  "key": "to",
+                  "value": "{{to_iso}}"
+                },
+                {
+                  "key": "limit",
+                  "value": "25"
+                }
+              ]
+            },
+            "description": "**Screen:** Reports - Deliverability\n\n**Observed:** 200 in 1240 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /reports/saved Â· Saved reports",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/reports/saved",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "reports",
+                "saved"
+              ]
+            },
+            "description": "**Screen:** Reports - Explorer\n\n**Observed:** 200 in 274 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /decisioning/summary Â· Decisioning summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/decisioning/summary?hours=24",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "decisioning",
+                "summary"
+              ],
+              "query": [
+                {
+                  "key": "hours",
+                  "value": "24"
+                }
+              ]
+            },
+            "description": "**Screen:** Decisioning\n\n**Observed:** 200 in 13370 ms\n\nTook 13.4 s during the capture."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "12 Settings",
+      "item": [
+        {
+          "name": "GET /settings/sending/pipelines Â· Sending pipelines",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/settings/sending/pipelines",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "settings",
+                "sending",
+                "pipelines"
+              ]
+            },
+            "description": "**Screen:** Deliverability\n\n**Observed:** 200 in 276 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /settings/sending/domains Â· Sending domains",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/settings/sending/domains",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "settings",
+                "sending",
+                "domains"
+              ]
+            },
+            "description": "**Screen:** Deliverability\n\n**Observed:** 200 in 286 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /settings/sending/tracking-domains Â· Tracking domains",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/settings/sending/tracking-domains",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "settings",
+                "sending",
+                "tracking-domains"
+              ]
+            },
+            "description": "**Screen:** Settings - Domains & sending\n\n**Observed:** 200 in 278 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /email-brand-kits Â· Brand kits",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/email-brand-kits",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "email-brand-kits"
+              ]
+            },
+            "description": "**Screen:** Settings - Brand kits\n\n**Observed:** 200 in 273 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /experiments/settings/send-cost Â· Send cost",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/experiments/settings/send-cost",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "experiments",
+                "settings",
+                "send-cost"
+              ]
+            },
+            "description": "**Screen:** Settings - Workspace\n\n**Observed:** 200 in 271 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /seed-lists/stats Â· Seed list stats",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{app_url}}"
+              },
+              {
+                "key": "Referer",
+                "value": "{{app_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/seed-lists/stats",
+              "host": [
+                "{{api_url}}"
+              ],
+              "path": [
+                "seed-lists",
+                "stats"
+              ]
+            },
+            "description": "**Screen:** Settings - Seed lists\n\n**Observed:** 200 in 271 ms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"));",
+                  "let json = null; try { json = pm.response.json(); } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
